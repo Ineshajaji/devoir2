@@ -452,11 +452,53 @@ class MachineDialogue:
         --------------------------------------------------------------------------
         """
         self._exiger(Etat.CONFIRMATION_COMMANDE, Etat.CONFIRMATION_ACTION)
-        # Indice : l'etat courant decide ou mene un refus ; SORTIE et INDECIS d'abord
-        # Tests : test_refus_en_confirmation_commande_renvoie_a_ecoute_jamais_a_interpretation, test_refus_en_confirmation_action_renvoie_a_interpretation_jamais_a_ecoute
-        raise NotImplementedError(
-            "fonction 'Transitions.repondu' a implementer (voir l'enonce et les tests cites)"
+        
+        reponse = interpreter_reponse(
+            texte,
+            self.mots_accord,
+            self.mots_refus,
+            self.mots_sortie
         )
+
+        # 1. Traiter SORTIE et INDECIS d'abord, independamment de l'etat courant
+        if reponse is Reponse.SORTIE:
+            return self._aller(Etat.ARRET, "Mot de sortie entendu. Au revoir.")
+        
+        if reponse is Reponse.INDECIS:
+            # On reste dans le meme etat
+            return self._aller(self.etat, "Répondez par oui ou par non.")
+
+        # 2. Traiter ACCORD et REFUS selon l'etat courant
+        if self.etat is Etat.CONFIRMATION_COMMANDE:
+            if reponse is Reponse.ACCORD:
+                return self._aller(
+                    Etat.INTERPRETATION,
+                    "Commande confirmée. Interprétation en cours."
+                )
+            else: # REFUS
+                self.commande = ""
+                return self._aller(
+                    Etat.ECOUTE,
+                    "Commande annulée. Répétez."
+                )
+        
+        elif self.etat is Etat.CONFIRMATION_ACTION:
+            if reponse is Reponse.ACCORD:
+                return self._aller(
+                    Etat.EXECUTION,
+                    "Plan confirmé. Exécution."
+                )
+            else: # REFUS
+                self.plan = None
+                # On garde la commande (elle est encore valide pour re-interpretation)
+                return self._aller(
+                    Etat.INTERPRETATION,
+                    "Plan refusé. Nouvelle interprétation."
+                )
+        
+        # Cette ligne ne devrait jamais etre atteinte car _exiger verifie les etats
+        # et les branches couvrent ACCORD/REFUS.
+        raise RuntimeError("Cas non géré dans repondu.")
 
     def interprete(self, plan: Plan) -> Transition:
         """

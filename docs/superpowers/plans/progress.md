@@ -9,7 +9,7 @@
 - [!] tests - suite still failing (exit 1) after the fix loop
 
 ## plan3.md
-- [ ] Transitions.repondu dans code/state_machine.py
+- [x] Transitions.repondu dans code/state_machine.py - implémenté : SORTIE/INDECIS gérés d'abord, puis transitions selon état courant (CONFIRMATION_COMMANDE -> ECOUTE/INTERPRETATION, CONFIRMATION_ACTION -> INTERPRETATION/EXECUTION).
 
 ## plan4.md
 - [ ] echantillonner_arc dans code/arcs.py
