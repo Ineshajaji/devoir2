@@ -184,11 +184,43 @@ def evaluer(profil: ProfilTrapeze, instant: float) -> Echantillon:
     if t < 0.0:
         t = 0.0
 
-    # Indice : trois phases : montee (a*t), plateau (vitesse de crete constante), descente (temps restant)
-    # Tests : test_evaluer_ecrete_avant_le_depart_et_apres_la_fin, test_vitesse_nulle_aux_deux_bouts, test_vitesse_maximale_respectee
-    raise NotImplementedError(
-        "fonction 'evaluer' a implementer (voir l'enonce et les tests cites)"
-    )
+    T = profil.duree_totale
+    if t >= T:
+        return Echantillon(position=profil.distance, vitesse=0.0)
+
+    a = profil.acceleration
+    t1 = profil.duree_montee
+    v = profil.vitesse_crete
+
+    if t <= t1:
+        # Phase de montee : vitesse = a*t, position = 0.5*a*t^2
+        vitesse = a * t
+        position = 0.5 * a * t * t
+    else:
+        # Fin de la phase de montee (plateau commence)
+        position_fin_montee = 0.5 * a * t1 * t1
+        vitesse_fin_montee = a * t1 # qui vaut v
+
+        if t <= t1 + profil.duree_plateau:
+            # Phase de plateau : vitesse constante v
+            # position = position_fin_montee + v * (t - t1)
+            vitesse = v
+            position = position_fin_montee + v * (t - t1)
+        else:
+            # Phase de descente
+            # t_descente = t - (t1 + duree_plateau)
+            # vitesse = v - a * t_descente
+            # position = position_fin_plateau + v * t_descente - 0.5 * a * t_descente^2
+            # Alternative plus simple en utilisant le temps restant jusqu'à l'arrêt :
+            # temps_restant = T - t
+            # vitesse = a * temps_restant
+            # position = D - 0.5 * a * temps_restant^2
+            
+            temps_restant = T - t
+            vitesse = a * temps_restant
+            position = profil.distance - 0.5 * a * temps_restant * temps_restant
+
+    return Echantillon(position=position, vitesse=vitesse)
 
 
 def repartir_temps(longueurs: list[float] | tuple[float, ...],

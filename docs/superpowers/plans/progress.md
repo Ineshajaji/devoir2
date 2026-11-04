@@ -1,7 +1,7 @@
 # Progress
 
 ## plan1.md
-- [ ] evaluer dans code/trajectory.py
+- [x] evaluer dans code/trajectory.py - implémenté avec les 3 phases (montée, plateau, descente), tests passés
 
 ## plan2.md
 - [ ] signer dans code/state_machine.py
