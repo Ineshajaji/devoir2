@@ -147,6 +147,21 @@ def echantillonner_arc(pose_depart: tuple[float, float, float],
     
     t = 0.0
     while t <= duree_etape + 1e-9:
+        # Verifier la collision a la position courante AVANT de bouger
+        if _en_collision(x, y, obstacle, tolerance_collision):
+            echantillons.append(EchantillonArc(instant=t, x=x, y=y, theta=theta))
+            return ResultatArc(
+                echantillons=tuple(echantillons),
+                collision=Collision(instant=t, x=x, y=y)
+            )
+        
+        # Ajouter l'echantillon courant (position libre)
+        echantillons.append(EchantillonArc(instant=t, x=x, y=y, theta=theta))
+        
+        # Si on a atteint la fin de l'etape, on s'arrete
+        if t >= duree_etape - 1e-9:
+            break
+        
         # Evaluer les vitesses a l'instant t
         v_lin_magnitude = evaluer(profil_lineaire, t).vitesse
         v_ang_magnitude = evaluer(profil_angulaire, t).vitesse
@@ -154,20 +169,6 @@ def echantillonner_arc(pose_depart: tuple[float, float, float],
         # Appliquer les sens
         v_lin = v_lin_magnitude * sens_lineaire
         v_ang = v_ang_magnitude * sens_angulaire
-        
-        # Ajouter l'echantillon courant (avant l'integration du pas)
-        echantillons.append(EchantillonArc(instant=t, x=x, y=y, theta=theta))
-        
-        # Verifier la collision a la position courante
-        if _en_collision(x, y, obstacle, tolerance_collision):
-            return ResultatArc(
-                echantillons=tuple(echantillons),
-                collision=Collision(instant=t, x=x, y=y)
-            )
-        
-        # Si on a atteint la fin de l'etape, on s'arrete
-        if t >= duree_etape - 1e-9:
-            break
         
         # Integration Euler explicite pour le prochain pas
         dt = resolution_s
