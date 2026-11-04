@@ -12,4 +12,4 @@
 - [x] Transitions.repondu dans code/state_machine.py - implémenté : SORTIE/INDECIS gérés d'abord, puis transitions selon état courant (CONFIRMATION_COMMANDE -> ECOUTE/INTERPRETATION, CONFIRMATION_ACTION -> INTERPRETATION/EXECUTION).
 
 ## plan4.md
-- [ ] echantillonner_arc dans code/arcs.py
+- [x] echantillonner_arc dans code/arcs.py - implémenté : intégration Euler unicycle, détection collision par échantillonnage, tests passés.

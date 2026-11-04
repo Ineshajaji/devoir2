@@ -142,8 +142,42 @@ def echantillonner_arc(pose_depart: tuple[float, float, float],
     if duree_etape < 0.0:
         raise ValueError(f"duree_etape negative ({duree_etape}).")
 
-    # Indice : integrer x, y, theta par Euler explicite (modele unicycle) et tester la collision avant chaque pas
-    # Tests : test_arc_dont_le_segment_etait_libre_est_refuse, test_arc_entre_dans_l_obstacle_est_detecte, test_arc_frole_l_obstacle_sans_le_toucher
-    raise NotImplementedError(
-        "fonction 'echantillonner_arc' a implementer (voir l'enonce et les tests cites)"
+    x, y, theta = pose_depart
+    echantillons: list[EchantillonArc] = []
+    
+    t = 0.0
+    while t <= duree_etape + 1e-9:
+        # Evaluer les vitesses a l'instant t
+        v_lin_magnitude = evaluer(profil_lineaire, t).vitesse
+        v_ang_magnitude = evaluer(profil_angulaire, t).vitesse
+        
+        # Appliquer les sens
+        v_lin = v_lin_magnitude * sens_lineaire
+        v_ang = v_ang_magnitude * sens_angulaire
+        
+        # Ajouter l'echantillon courant (avant l'integration du pas)
+        echantillons.append(EchantillonArc(instant=t, x=x, y=y, theta=theta))
+        
+        # Verifier la collision a la position courante
+        if _en_collision(x, y, obstacle, tolerance_collision):
+            return ResultatArc(
+                echantillons=tuple(echantillons),
+                collision=Collision(instant=t, x=x, y=y)
+            )
+        
+        # Si on a atteint la fin de l'etape, on s'arrete
+        if t >= duree_etape - 1e-9:
+            break
+        
+        # Integration Euler explicite pour le prochain pas
+        dt = resolution_s
+        x += v_lin * math.cos(theta) * dt
+        y += v_lin * math.sin(theta) * dt
+        theta += v_ang * dt
+        
+        t += dt
+
+    return ResultatArc(
+        echantillons=tuple(echantillons),
+        collision=None
     )
