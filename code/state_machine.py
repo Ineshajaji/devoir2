@@ -604,11 +604,9 @@ def signer(linear_speed: float, angular_speed: float,
         (linear, angular) (tuple[float, float]): vitesses SIGNEES
     --------------------------------------------------------------------------
     """
-    # Indice : convention REP-103 : antihoraire positif, horaire negatif
-    # Tests : test_signer_is_forward_vrai_rend_une_vitesse_lineaire_positive, test_signer_is_clockwise_vrai_rend_une_vitesse_angulaire_negative
-    raise NotImplementedError(
-        "fonction 'signer' a implementer (voir l'enonce et les tests cites)"
-    )
+    linear = linear_speed if is_forward else -linear_speed
+    angular = -angular_speed if is_clockwise else angular_speed
+    return (linear, angular)
 
 
 def _borner(valeur: float, maximum: float | None) -> float:

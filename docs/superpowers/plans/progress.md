@@ -5,7 +5,7 @@
 - [!] tests - suite still failing (exit 1) after the fix loop
 
 ## plan2.md
-- [ ] signer dans code/state_machine.py
+- [x] signer dans code/state_machine.py - implémenté selon REP-103 (lineaire: + si is_forward, - sinon ; angulaire: - si is_clockwise, + sinon), tests existants couvrent les 4 cas
 
 ## plan3.md
 - [ ] Transitions.repondu dans code/state_machine.py
