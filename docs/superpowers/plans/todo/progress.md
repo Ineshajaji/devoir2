@@ -15,3 +15,6 @@
 ## plan4.md
 - [x] echantillonner_arc dans code/arcs.py - implémenté : intégration Euler unicycle, détection collision par échantillonnage, tests passés.
 - [x] tests pass
+
+## audit.md
+- [x] code audited and reviewed, problems listed
