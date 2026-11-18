@@ -12,8 +12,7 @@ audio sont dans le dossier humainrobot:
   Oui.m4a       « Oui. »
 
 J'ai evite les chiffres dans les phrases parce que Whisper ecrivait « 1m » et
-« 45° » au lieu de « 1 metre » et « 45 degres ». La distance et l'angle sont
-donc ceux par defaut dans la configuration.
+« 45° » au lieu de « 1 metre » et « 45 degres ». 
 
 Deux types de tests :
   - sans materiel : on part du texte attendu et on verifie que la commande
